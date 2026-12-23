@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escher tiling and the infinite zoom</title>
+<link rel="stylesheet" href="Katex/katex.min.css"><link rel="stylesheet" href="Style.css">
+<script defer src="Katex/katex.min.js"></script><script defer src="Katex/auto-render.min.js"></script><script defer src="Site.js"></script><script defer src="EscherZoom.js"></script>
+</head><body>
+<nav><a href="Index.html">Home</a><a href="SmithSphere.html">Smith chart &amp; Riemann sphere</a><a class="here" href="EscherZoom.html">Escher tiling &amp; infinite zoom</a><a href="HyperbolicTiling.html">Hyperbolic tilings</a><a href="WallpaperGroups.html">Wallpaper groups</a><a href="FractalsSpirals.html">Fractals &amp; spirals</a><a href="PatternSculpture.html">Radiation pattern sculptures</a></nav>
+<main>
+<h1>Escher tiling &amp; the infinite zoom</h1>
+<p class="lead">Bend the edges of a square tile by a rule that keeps it tiling the plane, then wrap the plane through the exponential to zoom forever.</p>
+
+<h2>Explore</h2>
+<div class="demo">
+  <figure><canvas id="view" width="420" height="420"></canvas><figcaption id="viewCaption"></figcaption></figure>
+  <figure><canvas id="tileCanvas" width="300" height="300"></canvas><figcaption>the one tile in its unit cell (dotted). Orange: bottom and top edges. Green: left and right edges</figcaption></figure>
+</div>
+<div class="controls">
+  <label><span>view</span><select id="mode"><option value="zoom">infinite zoom (spiral)</option><option value="flat">flat tiling</option></select></label>
+  <label><span>edge rule</span><select id="kind"><option value="CCCC">CCCC: half-turn edges (p2)</option><option value="TTTT">TTTT: shifted edges (p1)</option></select></label>
+  <label><span>seed <input id="seed" type="number" value="7" min="0" step="1"> <button id="nextSeed" type="button">next valid</button> <button id="randomSeed" type="button">random</button></span></label>
+  <label><span>edge bend: <b id="ampText"></b></span><input id="amp" type="range" min="0.05" max="0.3" step="0.01" value="0.2"></label>
+  <label><span>tiles around the centre \(N\): <b id="aroundText"></b> &nbsp; (one loop zooms by \(e^{2\pi/N}\) = <b id="loopText"></b>)</span><input id="around" type="range" min="2" max="10" step="1" value="4"></label>
+  <label><span>speed: <b id="speedText"></b> loops per second</span><input id="speed" type="range" min="0" max="0.6" step="0.02" value="0.2"></label>
+  <label class="row"><button id="play" type="button">pause</button> <span id="fps"></span></label>
+</div>
+<p id="status"></p>
+<p id="selfTest"></p>
+<p class="note">Seeds here are not the same as the seeds in <code>EscherTiling.py</code>: JavaScript and Python use different random generators, so seed 7 gives a different tile in each.</p>
+
+<h2>The idea</h2>
+<h3>Bending a tile</h3>
+<p>Start with a unit square tile. Escher's trick is to replace each straight edge by a curve and compensate on the opposite or the same edge, so that the neighbours still fit without gaps. Which compensation you use is a <em>Heesch type</em>. Two are shown:</p>
+<ul>
+<li><b>TTTT.</b> The top edge is the bottom edge shifted up by one tile, and the left edge is the right edge shifted by one tile. Every tile is the same shape in the same orientation. The pattern's symmetry group is p1 (translations only).</li>
+<li><b>CCCC.</b> Each of the four edges is carried onto itself by a half turn about its own midpoint. A neighbour across any edge is then the same tile turned upside down. The groups of half turns give the symmetry group p2, and the tiles interlock head to tail like Escher's birds and fish.</li>
+</ul>
+<p>Each edge is a smooth curve \(d(t)\), \(0\le t\le1\), added to the straight edge, with \(d(0)=d(1)=0\). For CCCC it is made from the even sine harmonics \(\sin(k\pi t)\), \(k=2,4,6\), which satisfy \(d(1-t)=-d(t)\): the curve is odd about its midpoint.</p>
+<p>The tile is coloured by checkerboard: cells with \(i+j\) even are the dark tiles and the others the light tiles, so you can see one shape and its upside-down twin.</p>
+
+<h3>The infinite zoom</h3>
+<p>Write the picture plane as a complex number \(w\) and the plane of the tiling as \(z\). The map \(w=e^{z}\) is conformal: it keeps angles and so keeps the tile shapes (locally), but it wraps the strip \(-\pi<\operatorname{Im}z\le\pi\) around the centre and sends \(\operatorname{Re}z\to-\infty\) to the centre point. Tiles therefore get smaller and smaller toward the centre, forever.</p>
+<p>To have exactly \(N\) tiles around the centre, rotate and scale the tiling plane by a complex factor first: the cell coordinate is
+\[ c=\frac{P\,z}{2\pi i},\qquad P=N(1+i),\qquad z=\ln w. \]
+Going once around the centre changes \(z\) by \(2\pi i\), and so \(c\) by \(P\), a vector between equivalent cells. The picture closes up. Zooming in by a factor \(e^{\tau}\) means looking at \(\ln|w|-\tau\) instead, which slides \(c\) by \(\dfrac{\tau N}{2\pi}(-1,\;1)\) in cell units. At \(\tau=2\pi/N\) that is \((-1,1)\): one cell diagonally. Cells \((i,j)\) and \((i-1,j+1)\) have the same parity, so the checkerboard looks identical and the loop is seamless.</p>
+
+<h2>Derivations</h2>
+<div class="todo">Goals, steps and answers are below. The full working is <b>to write together</b>.</div>
+
+<details><summary>1. A tile whose edges tile: TTTT</summary>
+<p><b>Goal.</b> Show the translate of the tile by \((1,0)\) fits against it with no gap or overlap.</p>
+<ol><li>Write the four edges as bottom \(B(t)=(t,a(t))\), left \(L(t)=(b(t),t)\), and top and right as their translates by \((0,1)\) and \((1,0)\).</li>
+<li>The right edge of the tile at the origin and the left edge of the tile at \((1,0)\) are the same curve.</li>
+<li>Do the same vertically.</li></ol>
+<p><b>Check.</b> The area is exactly 1: shifting the bottom bend to the top, and the left bend to the right, removes the same area that it adds.</p></details>
+
+<details><summary>2. CCCC: why upside-down neighbours fit</summary>
+<p><b>Goal.</b> Show the half turn of the tile about the cell centre, shifted one cell right, fits against the tile.</p>
+<ol><li>The right edge is \((1+d_2(s),\,s)\). A half turn about \((\tfrac12,\tfrac12)\) sends \((x,y)\) to \((1-x,\,1-y)\); then shift by \((1,0)\).</li>
+<li>The image of the point at \(s\) is \((1-d_2(s),\;1-s)\).</li>
+<li>Use \(d_2(1-t)=-d_2(t)\) to show that this lies on the original right edge at \(s'=1-s\).</li></ol>
+<p><b>Check.</b> The image of the edge is the edge itself: the rotated neighbour's left edge coincides with the tile's right edge. The same argument works for the other three edges.</p></details>
+
+<details><summary>3. Why the even sine harmonics give odd curves</summary>
+<p><b>Goal.</b> Show \(d(t)=\sum_k g_k\sin(k\pi t)\) satisfies \(d(1-t)=-d(t)\) when only even \(k\) are used.</p>
+<ol><li>Expand \(\sin(k\pi-k\pi t)\) with the subtraction formula.</li>
+<li>Use \(\sin k\pi=0\) and \(\cos k\pi=(-1)^k\).</li></ol>
+<p><b>Check.</b> \(\sin(k\pi(1-t))=-(-1)^k\sin(k\pi t)\), which is \(-\sin(k\pi t)\) for even \(k\).</p></details>
+
+<details><summary>4. The exponential map is conformal</summary>
+<p><b>Goal.</b> Show \(w=e^{z}\) preserves angles.</p>
+<ol><li>The derivative is \(dw/dz=e^{z}=w\), never zero.</li>
+<li>A small step \(\delta z\) becomes \(w\,\delta z\): a rotation by \(\arg w\) and a scaling by \(|w|\), the same for every direction.</li></ol>
+<p><b>Check.</b> A tile of size \(s\) in the \(z\) plane has size \(|w|\,s\) in the picture, so the size is proportional to the distance from the centre, as seen in the demo.</p></details>
+
+<details><summary>5. Closing up, and the loop length</summary>
+<p><b>Goal.</b> Find the zoom factor of one seamless loop.</p>
+<ol><li>Compute \(P/(2\pi i)=\dfrac{N(1-i)}{2\pi}\) and write \(c\) in real and imaginary parts: \(c_x=\dfrac{N}{2\pi}(L+\theta)\), \(c_y=\dfrac{N}{2\pi}(\theta-L)\), where \(L=\ln|w|\) and \(\theta=\arg w\).</li>
+<li>A turn \(\theta\to\theta+2\pi\) adds \((N,N)\) to \((c_x,c_y)\). Is \((N,N)\) a symmetry of the checkerboard tiling?</li>
+<li>Changing \(L\) by \(-\tau\) adds \(\tfrac{N\tau}{2\pi}(-1,1)\). Find the smallest \(\tau\) for which this is a symmetry of the checkerboard tiling.</li></ol>
+<p><b>Check.</b> \(\tau=2\pi/N\), a zoom of \(e^{2\pi/N}\): ×4.81 for \(N=4\), ×2.85 for \(N=6\).</p></details>
+
+<details><summary>6. Why the centre has to be blurred: choosing the sampling level</summary>
+<p><b>Goal.</b> Estimate how many tile-texture pixels one screen pixel covers.</p>
+<ol><li>The scale of the map \(w\mapsto c\) is \(|dc/dw|=\dfrac{|P|}{2\pi|w|}\) cells per unit length.</li>
+<li>Multiply by the screen pixel size and by the texture's pixels per cell.</li></ol>
+<p><b>Check.</b> The count grows like \(1/|w|\): there are infinitely many tiles in any disc around the centre, so when it exceeds 1 the program samples a pre-averaged (mipmap) copy of the texture. In the limit the colour is the average of the two colours.</p></details>
+</main></body></html>

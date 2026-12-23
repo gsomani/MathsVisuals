@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hyperbolic tilings</title>
+<link rel="stylesheet" href="Katex/katex.min.css"><link rel="stylesheet" href="Style.css">
+<script defer src="Katex/katex.min.js"></script><script defer src="Katex/auto-render.min.js"></script><script defer src="Site.js"></script><script defer src="HyperbolicTiling.js"></script>
+</head><body>
+<nav><a href="Index.html">Home</a><a href="SmithSphere.html">Smith chart &amp; Riemann sphere</a><a href="EscherZoom.html">Escher tiling &amp; infinite zoom</a><a class="here" href="HyperbolicTiling.html">Hyperbolic tilings</a><a href="WallpaperGroups.html">Wallpaper groups</a><a href="FractalsSpirals.html">Fractals &amp; spirals</a><a href="PatternSculpture.html">Radiation pattern sculptures</a></nav>
+<main>
+<h1>Hyperbolic tilings</h1>
+<p class="lead">Regular tilings with more room at the edge than the middle: the plane Escher squeezed into a disc for <em>Circle Limit</em>.</p>
+
+<h2>Explore</h2>
+<p>Drag the disc to move through the plane. Every tile is the same size in the hyperbolic geometry of the disc, however small it looks near the edge. Change \(p\) (sides per tile) and \(q\) (tiles meeting at each corner) to get the tiling \(\{p,q\}\).</p>
+<div class="demo">
+  <figure><canvas id="hyp" width="560" height="560" style="width:560px"></canvas><figcaption>the tiling <b id="title"></b> on the Poincar&eacute; disc (drag to move)</figcaption></figure>
+</div>
+<div class="controls">
+  <label><span>sides per tile \(p\): <b id="pText"></b></span><input id="p" type="range" min="3" max="12" step="1" value="7"></label>
+  <label><span>tiles at each corner \(q\): <b id="qText"></b></span><input id="q" type="range" min="3" max="12" step="1" value="3"></label>
+  <label><span>drawing</span><select id="mode"><option value="triangles">the (2,p,q) triangles, two colours</option><option value="polygons">whole tiles, coloured by ring</option></select></label>
+  <label class="row"><input id="edges" type="checkbox" checked><span>draw the tile edges</span></label>
+  <label class="row"><button id="slide" type="button">slide</button> <button id="recentre" type="button">recentre</button></label>
+  <label class="row"><span>try: <button type="button" data-pq="7,3">{7,3}</button> <button type="button" data-pq="5,4">{5,4}</button> <button type="button" data-pq="4,5">{4,5}</button> <button type="button" data-pq="3,7">{3,7}</button> <button type="button" data-pq="8,3">{8,3}</button> <button type="button" data-pq="6,4">{6,4}</button></span></label>
+</div>
+<table class="readout" id="readout"></table>
+<p id="selfTest"></p>
+
+<h2>The idea</h2>
+<h3>The plane that does not fit</h3>
+<p>In the flat plane the area inside a circle of radius \(r\) grows like \(r^2\). In the hyperbolic plane (curvature \(-1\)) it grows like \(2\pi(\cosh r-1)\), exponentially, so there is far more room far away. A flat sheet cannot hold that; the <em>Poincar&eacute; disc</em> squeezes all of it into the unit disc by shrinking lengths near the rim:
+\[ ds=\frac{2\,|dz|}{1-|z|^2}. \]
+The centre is unchanged to first order, and the rim is infinitely far away. Straight lines (<em>geodesics</em>) become arcs of circles that meet the rim at right angles, or diameters. Angles are not distorted, so the shapes of small things look right.</p>
+
+<h3>The tilings \(\{p,q\}\)</h3>
+<p>A regular tiling \(\{p,q\}\) has regular \(p\)-sided tiles, with \(q\) of them meeting at each vertex. Cut each tile into \(2p\) right triangles with angles \(\pi/2,\ \pi/p,\ \pi/q\): the <em>(2,p,q) triangle</em>, one vertex at the tile centre, one at a corner, one at an edge midpoint. Reflecting that triangle in its own three sides over and over builds the whole tiling, and the two colours in the demo are the two orientations of the triangle.</p>
+<p>The angle sum of a triangle is \(\pi/2+\pi/p+\pi/q\). In the flat plane it is exactly \(\pi\); here it must be smaller, which is the condition
+\[ \frac1p+\frac1q<\frac12 \iff (p-2)(q-2)>4. \]
+At equality you get the flat tilings (\(\{4,4\}\), \(\{3,6\}\), \(\{6,3\}\)), and below it the five Platonic solids on a sphere. The area of the triangle is its angle <em>deficit</em>, \(\pi-\text{angle sum}\), so every tile has the same area.</p>
+<p>For a right triangle with angles \(A,B\) and hypotenuse \(c\), hyperbolic trigonometry gives \(\cosh c=\cot A\cot B\). Taking \(A=\pi/p\), \(B=\pi/q\), the distance from a tile centre to a corner is \(d\) with \(\cosh d=\cot\frac\pi p\cot\frac\pi q\), which sits at Euclidean radius \(\tanh(d/2)\) on the disc. The polygon <code>HyperbolicTiling.py</code> prints is this one, and the readout above gives the numbers for the tiling you chose.</p>
+
+<h3>Moving is a Möbius map</h3>
+<p>The isometries of the disc are the maps \(z\mapsto \dfrac{\alpha z+\beta}{\bar\beta z+\bar\alpha}\) with \(|\alpha|^2-|\beta|^2=1\): the same Möbius maps as on the Smith chart page, restricted to those that keep the unit circle. Dragging composes such a map each time, so the point under the pointer stays under the pointer. Reflecting a tile in an edge is inversion in the circle that carries that edge.</p>
+
+<h2>Derivations</h2>
+<div class="todo">Goals, steps and answers are below. The full working is <b>to write together</b>.</div>
+
+<details><summary>1. Geodesics are circles orthogonal to the rim</summary>
+<p><b>Goal.</b> Show the shortest paths for \(ds=2|dz|/(1-|z|^2)\) are diameters and circles meeting the unit circle at right angles.</p>
+<ol><li>Find the shortest path through the origin by symmetry: it must be a straight diameter.</li>
+<li>Show that every Möbius map of the disc preserves \(ds\), and that it carries a diameter to a circle orthogonal to the unit circle (Möbius maps send circles to circles and keep angles).</li>
+<li>Any two points can be moved onto a diameter by such a map.</li></ol>
+<p><b>Check.</b> The circle through \(z_1,z_2\) orthogonal to the rim satisfies \(|z|^2-2\operatorname{Re}(z\bar C)+1=0\), with \(|C|^2=1+R^2\): the form used in the code.</p></details>
+
+<details><summary>2. Distance, and the radius \(\tanh(d/2)\)</summary>
+<p><b>Goal.</b> Show a point at hyperbolic distance \(d\) from the centre sits at \(|z|=\tanh(d/2)\).</p>
+<ol><li>Along a radius, \(d=\int_0^{r}\dfrac{2\,ds}{1-s^2}\).</li>
+<li>Integrate: \(d=2\operatorname{artanh} r=\ln\dfrac{1+r}{1-r}\).</li></ol>
+<p><b>Check.</b> \(d\to\infty\) as \(r\to1\): the rim is infinitely far.</p></details>
+
+<details><summary>3. Area equals angle deficit</summary>
+<p><b>Goal.</b> Show a geodesic triangle with angles \(A,B,C\) has area \(\pi-A-B-C\).</p>
+<ol><li>Start with an ideal triangle (all three angles zero, vertices on the rim) and compute its area as \(\pi\) with the metric above.</li>
+<li>Build any triangle by taking away regions of known area, or use Gauss&ndash;Bonnet with curvature \(-1\).</li></ol>
+<p><b>Check.</b> For the \((2,p,q)\) triangle this gives \(\pi(\tfrac12-\tfrac1p-\tfrac1q)\), positive exactly when \((p-2)(q-2)>4\); a \(\{p,q\}\) tile has \(2p\) of them.</p></details>
+
+<details><summary>4. The right-triangle formulas</summary>
+<p><b>Goal.</b> Derive \(\cosh c=\cot A\cot B\) and \(\cosh a=\cos A/\sin B\).</p>
+<ol><li>Place the right angle at the origin of the disc and the other vertices on the axes.</li>
+<li>Use the hyperbolic law of cosines for angles, or compute the Euclidean positions of the vertices and take distances with \(d=2\operatorname{artanh}|w|\) after moving a vertex to 0 with a Möbius map.</li></ol>
+<p><b>Check.</b> For \(\{7,3\}\), \(\cosh d=\cot\frac\pi7\cot\frac\pi3\), so \(d\approx0.621\); compare with the readout above.</p></details>
+
+<details><summary>5. Reflection is inversion in an orthogonal circle</summary>
+<p><b>Goal.</b> Show that reflecting a tile across an edge means inverting its points in the circle through that edge.</p>
+<ol><li>An orthogonal circle with centre \(C\) and radius \(R\) maps \(z\) to \(C+R^2/\overline{(z-C)}\).</li>
+<li>Show this swaps the inside and outside of the circle, fixes the circle, preserves the unit circle (because of orthogonality), and is an isometry of the disc.</li></ol>
+<p><b>Check.</b> The inverse of the inverse is the identity, and a point on the geodesic stays fixed. Repeating this over each tile's edges generates the tiling; the page's self-test checks that every sampled point lies in exactly one tile.</p></details>
+
+<details><summary>6. Möbius maps that keep the disc</summary>
+<p><b>Goal.</b> Show \(z\mapsto(\alpha z+\beta)/(\bar\beta z+\bar\alpha)\) with \(|\alpha|^2-|\beta|^2=1\) maps the disc to itself and is an isometry.</p>
+<ol><li>Show \(|\alpha z+\beta|^2-|\bar\beta z+\bar\alpha|^2=(|z|^2-1)(|\alpha|^2-|\beta|^2)\).</li>
+<li>Differentiate: \(|dw/dz|=1/|\bar\beta z+\bar\alpha|^2\), and check that \(\dfrac{2|dw|}{1-|w|^2}=\dfrac{2|dz|}{1-|z|^2}\).</li></ol>
+<p><b>Check.</b> The translation taking \(0\) to \(a\) has \(\alpha=1/\sqrt{1-|a|^2}\) and \(\beta=a\alpha\).</p></details>
+
+<details><summary>7. Why the number of tiles grows exponentially</summary>
+<p><b>Goal.</b> Estimate how many tiles lie within distance \(r\) of the centre.</p>
+<ol><li>Divide the area \(2\pi(\cosh r-1)\) by the area of one tile.</li></ol>
+<p><b>Check.</b> The count grows like \(e^{r}\), which is why the demo cannot draw tiles smaller than a pixel and why the tiles are generated only down to a size cutoff.</p></details>
+</main></body></html>

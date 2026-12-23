@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The mathematics behind the geometric gifts</title>
+<link rel="stylesheet" href="Katex/katex.min.css"><link rel="stylesheet" href="Style.css">
+<script defer src="Katex/katex.min.js"></script><script defer src="Katex/auto-render.min.js"></script><script defer src="Site.js"></script>
+</head><body>
+<nav><a class="here" href="Index.html">Home</a><a href="SmithSphere.html">Smith chart &amp; Riemann sphere</a><a href="EscherZoom.html">Escher tiling &amp; infinite zoom</a><a href="HyperbolicTiling.html">Hyperbolic tilings</a><a href="WallpaperGroups.html">Wallpaper groups</a><a href="FractalsSpirals.html">Fractals &amp; spirals</a><a href="PatternSculpture.html">Radiation pattern sculptures</a></nav>
+<main>
+<h1>The mathematics behind the geometric gifts</h1>
+<p class="lead">Each page has a live demo you can drag, the idea in plain words, and a derivation section to work through step by step.</p>
+
+<div class="note">The models in this repository are decorative: the maths is exact, but nothing here is meant as engineering advice for real antennas.</div>
+
+<h2>Pages</h2>
+<div class="cards">
+  <a class="card" href="SmithSphere.html"><span class="tag">live demo</span><h3>Smith chart &amp; the Riemann sphere</h3>
+    <p>Drag an impedance on the chart and watch it move on a sphere. Why every grid circle stays a circle.</p>
+    <code>RiemannSmithDome.scad</code> <code>SmithChartCoaster.scad</code></a>
+  <a class="card" href="EscherZoom.html"><span class="tag">live demo</span><h3>Escher tiling &amp; the infinite zoom</h3>
+    <p>Bend the edges of a tile so it still tiles the plane, then wrap the plane through the exponential for an endless zoom.</p>
+    <code>EscherTiling.py</code> <code>EscherZoom.py</code></a>
+  <a class="card" href="WallpaperGroups.html"><span class="tag">live demo</span><h3>Wallpaper groups</h3><p>Move a motif around and see the 17 ways to repeat a pattern in the plane, with every mirror, glide and rotation centre.</p><code>WallpaperGroups.scad</code></a>
+  <a class="card" href="HyperbolicTiling.html"><span class="tag">live demo</span><h3>Hyperbolic tilings</h3><p>Move through {p,q} tilings on the Poincar&eacute; disc, Escher's <em>Circle Limit</em>.</p><code>HyperbolicTiling.py</code></a>
+  <a class="card" href="FractalsSpirals.html"><span class="tag">live demo</span><h3>Fractals &amp; spirals</h3><p>Add steps to the Sierpinski, Koch and Hilbert shapes and measure their dimension; turn Archimedean, logarithmic and sunflower spirals.</p><code>FractalPlaque.scad</code> <code>SpiralPlaque.scad</code></a>
+  <a class="card" href="PatternSculpture.html"><span class="tag">live demo</span><h3>Radiation pattern sculptures</h3><p>Build an antenna array, see its pattern as a solid, and watch the gain-to-radius scale, floor and minimum wall change the shape.</p><code>PatternSculpture.py</code> <code>ArrayPattern.py</code></a>
+</div>
+
+<h2>How the pages are laid out</h2>
+<p>Every page follows the same pattern, so the derivations are easy to find:</p>
+<ol>
+<li><b>Explore.</b> A live demo. Nothing to install; it all runs in your browser.</li>
+<li><b>The idea.</b> What is being shown, in words, with the key formulas.</li>
+<li><b>Derivations.</b> Each one states a goal, gives the steps as hints, and shows the result to check against. Open them one at a time.</li>
+</ol>
+<div class="todo">Derivations marked <b>to write together</b> are outlines for now: the goal, the steps and the answer are there, the full working is still to be filled in.</div>
+</main></body></html>

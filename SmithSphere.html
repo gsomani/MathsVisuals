@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smith chart and the Riemann sphere</title>
+<link rel="stylesheet" href="Katex/katex.min.css"><link rel="stylesheet" href="Style.css">
+<script defer src="Katex/katex.min.js"></script><script defer src="Katex/auto-render.min.js"></script><script defer src="Site.js"></script><script defer src="SmithSphere.js"></script>
+</head><body>
+<nav><a href="Index.html">Home</a><a class="here" href="SmithSphere.html">Smith chart &amp; Riemann sphere</a><a href="EscherZoom.html">Escher tiling &amp; infinite zoom</a><a href="HyperbolicTiling.html">Hyperbolic tilings</a><a href="WallpaperGroups.html">Wallpaper groups</a><a href="FractalsSpirals.html">Fractals &amp; spirals</a><a href="PatternSculpture.html">Radiation pattern sculptures</a></nav>
+<main>
+<h1>Smith chart &amp; the Riemann sphere</h1>
+<p class="lead">The Smith chart is a disc. Lift it onto a hemisphere and every circle on it stays a circle.</p>
+
+<h2>Explore</h2>
+<p>Drag the point on the chart (left), or use the sliders. Drag the sphere (right) to turn it. The dashed line is the ray from the south pole through the chart point; where it meets the sphere is the lifted point.</p>
+<div class="demo">
+  <figure><canvas id="chart" width="460" height="460"></canvas><figcaption>the chart: the \(\Gamma\) plane</figcaption></figure>
+  <figure><canvas id="sphere" width="460" height="460"></canvas><figcaption>the same chart on the sphere (drag to turn)</figcaption></figure>
+</div>
+<div class="controls">
+  <label><span>resistance \(r\) (log scale): <b id="rText"></b></span><input id="rSlider" type="range" min="-1.5" max="1.5" step="0.005" value="0"></label>
+  <label><span>reactance \(x\): <b id="xText"></b></span><input id="xSlider" type="range" min="-6" max="6" step="0.01" value="1"></label>
+  <label class="row"><input id="whole" type="checkbox"><span>whole circles, including the active region (\(r&lt;0\))</span></label>
+  <label class="row"><input id="ray" type="checkbox" checked><span>show the ray from the south pole</span></label>
+</div>
+<table class="readout" id="readout"></table>
+<p id="selfTest"></p>
+
+<h2>The idea</h2>
+<p>An impedance \(Z\) on a line of characteristic impedance \(Z_0\) is written as a normalised number \(z = Z/Z_0 = r + jx\). The reflection coefficient is
+\[ \Gamma = \frac{z-1}{z+1}, \qquad z = \frac{1+\Gamma}{1-\Gamma}. \]
+Every passive load (\(r \ge 0\)) has \(|\Gamma| \le 1\), so the whole right half of the \(z\) plane fits inside the unit disc in the \(\Gamma\) plane. That disc is the Smith chart.</p>
+<p>On it, lines of constant \(r\) become circles of centre \(\left(\tfrac{r}{1+r},0\right)\) and radius \(\tfrac{1}{1+r}\), and lines of constant \(x\) become circles of centre \((1,\tfrac1x)\) and radius \(\tfrac1{|x|}\). A perfect match (\(z=1\)) is the centre, a short circuit (\(z=0\)) is the left edge and an open circuit (\(z=\infty\)) is the right edge.</p>
+<p>Stereographic projection from the south pole \((0,0,-1)\) of the unit sphere puts the \(\Gamma\) plane onto the sphere:
+\[ (a,b)\;\longmapsto\;\left(\frac{2a}{1+\rho^2},\;\frac{2b}{1+\rho^2},\;\frac{1-\rho^2}{1+\rho^2}\right),\qquad \rho^2=a^2+b^2. \]
+The matched point \(\Gamma=0\) goes to the north pole, the unit circle \(\rho=1\) goes to the equator, and the polar angle from the north pole is \(2\arctan\rho\). The passive half of the chart is the upper hemisphere; with <em>whole circles</em> ticked you can see the active region on the lower one. The printed dome (<code>RiemannSmithDome.scad</code>) is exactly this upper hemisphere.</p>
+<p>The point of the exercise is the last fact in the demo: the readout line "plane check" measures how far the lifted points of each circle are from lying in a flat plane. It is rounding error, so each circle stays a circle on the sphere.</p>
+
+<h2>Derivations</h2>
+<div class="todo">The goals, steps and answers are below. The full working is <b>to write together</b>.</div>
+
+<details><summary>1. The reflection coefficient: \(\Gamma = (Z-Z_0)/(Z+Z_0)\)</summary>
+<p><b>Goal.</b> Show that the ratio of reflected to incident voltage at a load \(Z\) is \(\Gamma=(Z-Z_0)/(Z+Z_0)\).</p>
+<ol><li>Write the voltage and current on a line as a forward and a backward wave: \(V=V^++V^-\), \(I=(V^+-V^-)/Z_0\).</li>
+<li>At the load \(V/I=Z\). Solve for \(V^-/V^+\).</li></ol>
+<p><b>Check.</b> \(Z=Z_0\) gives \(\Gamma=0\); \(Z=0\) gives \(-1\); \(Z=\infty\) gives \(+1\).</p></details>
+
+<details><summary>2. Constant-resistance lines are circles</summary>
+<p><b>Goal.</b> Show \(\operatorname{Re} z = r\) maps to \((a-\tfrac{r}{1+r})^2+b^2=\tfrac1{(1+r)^2}\).</p>
+<ol><li>Put \(\Gamma=a+jb\) into \(z=(1+\Gamma)/(1-\Gamma)\) and multiply top and bottom by the conjugate of the denominator.</li>
+<li>Take the real part: \(r=\dfrac{1-a^2-b^2}{(1-a)^2+b^2}\).</li>
+<li>Clear the denominator and complete the square in \(a\).</li></ol>
+<p><b>Check.</b> \(r=0\) gives the unit circle; \(r=1\) has centre \((\tfrac12,0)\), radius \(\tfrac12\).</p></details>
+
+<details><summary>3. Constant-reactance lines are circles</summary>
+<p><b>Goal.</b> Show \(\operatorname{Im} z = x\) maps to \((a-1)^2+(b-\tfrac1x)^2=\tfrac1{x^2}\).</p>
+<ol><li>Take the imaginary part of the same expression: \(x=\dfrac{2b}{(1-a)^2+b^2}\).</li>
+<li>Rearrange and complete the square in \(b\).</li></ol>
+<p><b>Check.</b> Every such circle passes through \(\Gamma=1\), the open circuit.</p></details>
+
+<details><summary>4. The stereographic formula</summary>
+<p><b>Goal.</b> Derive the map \((a,b)\mapsto\) sphere point above.</p>
+<ol><li>The ray from \(S=(0,0,-1)\) through \((a,b,0)\) is \(S+t\,(a,b,1)\).</li>
+<li>It meets the unit sphere again where \(|S+t(a,b,1)|=1\). Solve for \(t\); the nonzero root is \(t=\dfrac{2}{1+\rho^2}\).</li>
+<li>Substitute back.</li></ol>
+<p><b>Check.</b> \(\rho=0\) gives \((0,0,1)\); \(\rho=1\) gives \(z=0\), the equator.</p></details>
+
+<details><summary>5. Circles stay circles (the key fact)</summary>
+<p><b>Goal.</b> Show that any circle or line in the \(\Gamma\) plane lands on a plane section of the sphere, which is a circle.</p>
+<ol><li>Any circle or line is \(A(a^2+b^2)+Ba+Cb+D=0\) (with \(A=0\) for a line).</li>
+<li>Invert the projection: \(a=\dfrac{x}{1+z},\; b=\dfrac{y}{1+z},\; \rho^2=\dfrac{1-z}{1+z}\).</li>
+<li>Substitute and multiply by \(1+z\).</li></ol>
+<p><b>Check.</b> You get \(A(1-z)+Bx+Cy+D(1+z)=0\): a plane. Its intersection with the sphere is a circle. This is what the "plane check" in the demo measures.</p></details>
+
+<details><summary>6. Why the printed grid lines are wider at the pole (stretching)</summary>
+<p><b>Goal.</b> Find how much the projection stretches lengths.</p>
+<ol><li>Use polar coordinates in the plane: \(\rho\), and the angle \(\varphi\) around.</li>
+<li>On the sphere, \(\rho\) maps to the polar angle \(\theta=2\arctan\rho\), and the circle of radius \(\rho\) becomes a circle of radius \(\sin\theta\).</li>
+<li>Compare \(\sin\theta/\rho\) with 1, and \(d\theta/d\rho\) with 1.</li></ol>
+<p><b>Check.</b> Both factors equal \(2/(1+\rho^2)\), so the map is conformal (angles are kept) and stretches by 2 at the pole and by 1 at the rim, as seen in the dome.</p></details>
+
+<details><summary>7. VSWR from \(|\Gamma|\)</summary>
+<p><b>Goal.</b> Show \(\mathrm{VSWR}=\dfrac{1+|\Gamma|}{1-|\Gamma|}\).</p>
+<ol><li>Along the line, \(|V|\) is largest where the waves add and smallest where they oppose.</li>
+<li>Take the ratio \(|V|_{\max}/|V|_{\min}\).</li></ol>
+<p><b>Check.</b> \(|\Gamma|=0\) gives 1; \(|\Gamma|\to1\) gives infinity. On the dome the VSWR circle is a latitude circle.</p></details>
+</main></body></html>

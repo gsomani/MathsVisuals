@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 17 wallpaper groups</title>
+<link rel="stylesheet" href="Katex/katex.min.css"><link rel="stylesheet" href="Style.css">
+<script defer src="Katex/katex.min.js"></script><script defer src="Katex/auto-render.min.js"></script><script defer src="Site.js"></script><script defer src="WallpaperGroups.js"></script>
+</head><body>
+<nav><a href="Index.html">Home</a><a href="SmithSphere.html">Smith chart &amp; Riemann sphere</a><a href="EscherZoom.html">Escher tiling &amp; infinite zoom</a><a href="HyperbolicTiling.html">Hyperbolic tilings</a><a class="here" href="WallpaperGroups.html">Wallpaper groups</a><a href="FractalsSpirals.html">Fractals &amp; spirals</a><a href="PatternSculpture.html">Radiation pattern sculptures</a></nav>
+<main>
+<h1>The 17 wallpaper groups</h1>
+<p class="lead">Every repeating pattern in the plane, from tiled floors to Escher's lizards, has one of exactly seventeen kinds of symmetry.</p>
+
+<h2>Explore</h2>
+<p>Pick a group below, or click one of the thumbnails. The same comma-and-dot motif is repeated by that group's operations. <b>Drag on the pattern</b> to move the motif inside the cell and see how its copies move; put it on a mirror line and its copies fuse. Switch on the symmetry elements to see where the mirrors (solid red), glides (dashed green) and rotation centres (black shapes) are.</p>
+<div class="demo">
+  <figure><canvas id="pattern" width="640" height="640" style="width:640px"></canvas><figcaption>the pattern; the dashed parallelogram is the unit cell</figcaption></figure>
+</div>
+<div class="controls">
+  <label><span>group</span><select id="group"></select></label>
+  <label id="angleBox"><span>lattice angle: <b id="angleText"></b>&deg;</span><input id="angle" type="range" min="50" max="130" step="1" value="75"></label>
+  <label id="ratioBox"><span>lattice ratio \(|b|/|a|\): <b id="ratioText"></b></span><input id="ratio" type="range" min="0.5" max="1.6" step="0.01" value="0.8"></label>
+  <label><span>motif size: <b id="sizeText"></b></span><input id="size" type="range" min="0.3" max="2" step="0.05" value="1"></label>
+  <label class="row"><input id="byOp" type="checkbox"><span>colour each copy by the operation that made it</span></label>
+  <label class="row"><input id="showCell" type="checkbox" checked><span>show the unit cell</span></label>
+  <label class="row"><input id="showElements" type="checkbox" checked><span>show the symmetry elements</span></label>
+  <label class="row"><button id="best" type="button">move the motif to a generic position</button></label>
+</div>
+<table class="readout" id="info"></table>
+<h3>All seventeen</h3>
+<div class="gallery" id="gallery"></div>
+<p id="selfTest"></p>
+
+<h2>The idea</h2>
+<h3>What a symmetry is</h3>
+<p>A symmetry of a pattern is a rigid motion of the plane (one that keeps all distances) that carries the pattern onto itself. There are only four kinds of rigid motion: a <em>translation</em>, a <em>rotation</em> about a point, a <em>reflection</em> in a line, and a <em>glide reflection</em> (a reflection followed by a slide along its own line). The set of all symmetries of a pattern is a <em>group</em>: doing two in a row is another one, and each can be undone.</p>
+<p>A wallpaper pattern is one whose translations repeat in two independent directions, so it fills the plane. Its group contains a lattice of translations. Two patterns have the same wallpaper group when their symmetries are of the same kind, even if they look quite different.</p>
+
+<h3>Why only 2-, 3-, 4- and 6-fold rotations</h3>
+<p>A rotation that preserves a lattice must have a trace \(2\cos\theta\) that is an integer, because in the lattice basis it is a matrix of integers. That leaves \(\theta\) a multiple of \(2\pi/n\) with \(n=1,2,3,4,6\): the <em>crystallographic restriction</em>. Five-fold symmetry is impossible for a repeating pattern, which is why you never see a pentagon tiling of the plane.</p>
+
+<h3>Sorting into seventeen</h3>
+<p>Combine the possible rotation orders with the presence of reflections and glides, and with the shape of the lattice (oblique, rectangular, centred rectangular, square, hexagonal), and exactly 17 groups survive. The names follow the International Tables (<code>p4m</code>: primitive cell, 4-fold rotation, mirrors) and Conway's orbifold notation (<code>*442</code>: mirrors, then rotation orders 4, 4, 2). The page's operations come straight from the International Tables, written in lattice coordinates; the counts of copies, centres and lines are computed from them, not typed in.</p>
+<p>The self-test above checks this machinery: every operation is a true isometry of its lattice, the operations close up under composition, a generic motif has exactly as many copies as the group has operations, and the rotation centres and mirrors found for each group are the known ones.</p>
+
+<h2>Derivations</h2>
+<div class="todo">Goals, steps and answers are below. The full working is <b>to write together</b>.</div>
+
+<details><summary>1. The four rigid motions</summary>
+<p><b>Goal.</b> Show every distance-preserving map of the plane is a translation, rotation, reflection or glide reflection.</p>
+<ol><li>Write the map as \(p\mapsto Mp+\tau\) with \(M\) an orthogonal matrix, so \(\det M=\pm1\).</li>
+<li>If \(\det M=1\), \(M\) is a rotation by \(\theta\). For \(\theta\ne0\), \(I-M\) is invertible, so there is a fixed point \(p=(I-M)^{-1}\tau\): a rotation about it.</li>
+<li>If \(\det M=-1\), \(M\) is a reflection. Split \(\tau\) into a part along the mirror's direction and a part across it. The part across moves the mirror; the part along is a slide.</li></ol>
+<p><b>Check.</b> No slide: a reflection. A slide: a glide reflection. The page finds the centres and lines this way (the fixed point, and the split of \(\tau\)).</p></details>
+
+<details><summary>2. The crystallographic restriction</summary>
+<p><b>Goal.</b> Show a rotation symmetry of a lattice has order 1, 2, 3, 4 or 6.</p>
+<ol><li>In the basis of two lattice vectors the rotation is an integer matrix \(A\).</li>
+<li>The trace is the same in every basis, so \(\operatorname{tr}A=2\cos\theta\) is an integer.</li>
+<li>List the integer values of \(2\cos\theta\): \(-2,-1,0,1,2\).</li></ol>
+<p><b>Check.</b> These give \(\theta=\pi,\ 2\pi/3,\ \pi/2,\ \pi/3,\ 0\): orders 2, 3, 4, 6 and 1.</p></details>
+
+<details><summary>3. The five lattices</summary>
+<p><b>Goal.</b> Find which lattices allow which point groups.</p>
+<ol><li>A lattice with only the half turn is <em>oblique</em>.</li>
+<li>A lattice with a mirror is <em>rectangular</em> or <em>centred rectangular</em> (the mirror is along or across a lattice vector, or between two of equal length).</li>
+<li>4-fold rotation forces a <em>square</em> lattice; 3- or 6-fold forces a <em>hexagonal</em> one (two equal vectors at \(120^\circ\)).</li></ol>
+<p><b>Check.</b> The demo lets you vary the angle and ratio only where the group allows it. At a special ratio or angle the pattern gets extra symmetry from the lattice, so it becomes a different group.</p></details>
+
+<details><summary>4. Counting to seventeen: Conway's magic theorem</summary>
+<p><b>Goal.</b> Show there are exactly 17 groups.</p>
+<ol><li>Fold the plane by the group to get a surface, the <em>orbifold</em>. Wallpaper groups are the ones whose orbifold has Euler characteristic zero.</li>
+<li>Give each feature a cost: a wonder (a handle) costs 2, a cross-cap costs 1, a mirror boundary costs 1, a rotation of order \(n\) costs \(1-\tfrac1n\) (inside), or \(\tfrac12(1-\tfrac1n)\) on a mirror. Total cost is 2.</li>
+<li>List all ways to spend exactly 2.</li></ol>
+<p><b>Check.</b> The list is the 17 orbifold names in the thumbnails, such as \(o\), \(2222\), \(*632\).</p></details>
+
+<details><summary>5. General positions and closure</summary>
+<p><b>Goal.</b> Show the operations of each group form a group, and write them in lattice coordinates.</p>
+<ol><li>A symmetry is \(x'=Ax+t\), with \(A\) an integer matrix and \(t\) the translation.</li>
+<li>Composing two gives \(A_1A_2\) and \(A_1t_2+t_1\).</li>
+<li>Check the product is in the list, modulo adding whole lattice vectors to \(t\).</li></ol>
+<p><b>Check.</b> The self-test does exactly this for all 17 groups. The hexagonal groups use the \(120^\circ\) basis in which the integer matrices for the 3-fold rotation are \((x,y)\mapsto(-y,\,x-y)\).</p></details>
+
+<details><summary>6. Orbits, special positions and fused copies</summary>
+<p><b>Goal.</b> Explain why putting the motif on a mirror makes its copies merge.</p>
+<ol><li>The <em>orbit</em> of a point is the set of its images. Its size is the group order divided by the size of its <em>stabiliser</em> (operations that fix it).</li>
+<li>A generic point has a trivial stabiliser, so the orbit has as many points per cell as the group has operations.</li>
+<li>A point on a mirror is fixed by that reflection, so two copies coincide.</li></ol>
+<p><b>Check.</b> Drag the motif onto a red line: its copies overlap. This is also why the printed plaques look crowded or fused if the motif is too near a mirror or centre.</p></details>
+
+<details><summary>7. Glides: why pg has no mirror</summary>
+<p><b>Goal.</b> Distinguish pm from pg.</p>
+<ol><li>In pm the operation is a pure reflection, \((x,y)\mapsto(-x,y)\).</li>
+<li>In pg it is \((x,y)\mapsto(-x,\,y+\tfrac12)\): reflect, then slide half a lattice vector along the line.</li>
+<li>Square it: you get \((x,y)\mapsto(x,\,y+1)\), a lattice translation, so the group closes. No operation of pg fixes a line pointwise.</li></ol>
+<p><b>Check.</b> The page shows pg with dashed green lines only.</p></details>
+
+<details><summary>8. p3m1 against p31m</summary>
+<p><b>Goal.</b> See why the two groups with a 3-fold rotation and mirrors differ.</p>
+<ol><li>Find the three 3-fold centres in a cell.</li>
+<li>In p3m1 every 3-fold centre lies on a mirror. In p31m only one of the three does.</li></ol>
+<p><b>Check.</b> The last self-test line checks this. The mirrors of the two groups are the two sets of three that, together, make up the six mirrors of p6m.</p></details>
+</main></body></html>

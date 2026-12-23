@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fractals and spirals</title>
+<link rel="stylesheet" href="Katex/katex.min.css"><link rel="stylesheet" href="Style.css">
+<script defer src="Katex/katex.min.js"></script><script defer src="Katex/auto-render.min.js"></script><script defer src="Site.js"></script><script defer src="FractalsSpirals.js"></script>
+</head><body>
+<nav><a href="Index.html">Home</a><a href="SmithSphere.html">Smith chart &amp; Riemann sphere</a><a href="EscherZoom.html">Escher tiling &amp; infinite zoom</a><a href="HyperbolicTiling.html">Hyperbolic tilings</a><a href="WallpaperGroups.html">Wallpaper groups</a><a class="here" href="FractalsSpirals.html">Fractals &amp; spirals</a><a href="PatternSculpture.html">Radiation pattern sculptures</a></nav>
+<main>
+<h1>Fractals &amp; spirals</h1>
+<p class="lead">Shapes that repeat themselves at every scale, and curves that keep their shape as they grow.</p>
+
+<h2>Fractals</h2>
+<p>Choose a shape and add steps. Each step replaces every piece by smaller copies of the whole. The table shows what happens to its size, and <b>measure</b> counts boxes on the picture itself to estimate its dimension.</p>
+<div class="demo"><figure><canvas id="fractal" width="640" height="640" style="width:640px"></canvas><figcaption>the shape after the chosen number of steps</figcaption></figure></div>
+<div class="controls">
+  <label><span>shape</span><select id="fkind"><option value="sierpinskiTriangle">Sierpinski triangle</option><option value="sierpinskiCarpet">Sierpinski carpet</option><option value="kochSnowflake">Koch snowflake</option><option value="hilbert">Hilbert curve</option></select></label>
+  <label><span>steps: <b id="fdepthText"></b></span><input id="fdepth" type="range" min="0" max="8" step="1" value="6"></label>
+  <label class="row"><button id="measure" type="button">measure the box-counting dimension</button></label>
+</div>
+<table class="readout" id="fractalFacts"></table>
+
+<h2>Spirals</h2>
+<p>Three spirals from the plaques. The <b>Archimedean</b> spiral has a constant gap between turns, like a planar spiral antenna. The <b>logarithmic</b> spiral grows by the same factor every turn, and meets every ray from the centre at the same angle. The <b>sunflower</b> puts seed \(i\) at distance proportional to \(\sqrt i\) and turns by a fixed angle each time: try the golden angle, then nudge it.</p>
+<div class="demo"><figure><canvas id="spiral" width="640" height="640" style="width:640px"></canvas><figcaption>the spiral you chose</figcaption></figure></div>
+<div class="controls">
+  <label><span>spiral</span><select id="skind"><option value="archimedean">Archimedean</option><option value="logSpiral">logarithmic</option><option value="sunflower">sunflower</option></select></label>
+  <label id="armsBox"><span>arms: <b id="armsText"></b></span><input id="arms" type="range" min="1" max="6" step="1" value="2"></label>
+  <label id="turnsBox"><span>turns: <b id="turnsText"></b></span><input id="turns" type="range" min="1" max="12" step="1" value="4"></label>
+  <label id="growthBox"><span>growth rate \(b\): <b id="growthText"></b></span><input id="growth" type="range" min="0.05" max="0.5" step="0.01" value="0.18"></label>
+  <label id="tangentBox" class="row"><input id="tangents" type="checkbox" checked><span>show the radius and the curve's direction (red) at several points</span></label>
+  <label id="countBox"><span>seeds: <b id="countText"></b></span><input id="count" type="range" min="20" max="1500" step="1" value="233"></label>
+  <label id="angleBox"><span>divergence angle: <b id="angleText"></b>&deg;</span><input id="angle" type="range" min="90" max="180" step="0.001" value="137.508"></label>
+  <label id="presets" class="row"><span>try: <button type="button" data-angle="golden">golden angle</button> <button type="button" data-angle="137.3">137.3&deg;</button> <button type="button" data-angle="137.6">137.6&deg;</button> <button type="button" data-angle="144">144&deg; (2/5 turn)</button> <button type="button" data-angle="120">120&deg; (1/3 turn)</button> <button type="button" data-angle="90">90&deg;</button></span></label>
+</div>
+<table class="readout" id="spiralFacts"></table>
+<p id="selfTest"></p>
+
+<h2>The idea</h2>
+<h3>Self-similarity and dimension</h3>
+<p>The Sierpinski triangle is made of 3 copies of itself, each half the size. A line segment is made of 2 half-size copies, a square of 4. In each case \(N\) copies at scale \(r\) satisfy \(N=r^{-D}\), where \(D\) is the dimension: 1 for the line, 2 for the square. For the triangle
+\[ D=\frac{\ln 3}{\ln 2}\approx1.585, \]
+more than a line and less than a plane. The carpet has \(\ln8/\ln3\approx1.893\) and the Koch curve \(\ln4/\ln3\approx1.262\). The <em>box-counting</em> dimension in the demo gets the same number from the other end: count the boxes of side \(s\) that touch the shape, and read the slope of \(\ln N\) against \(\ln(1/s)\).</p>
+<p>The Koch snowflake has an infinite perimeter (it grows by \(4/3\) every step) but a finite area, \(8/5\) of the starting triangle. The Sierpinski shapes lose all their area, though not their points. The <em>Hilbert curve</em> is the opposite: a curve that, in the limit, passes through every point of the square.</p>
+
+<h3>Spirals that keep their shape</h3>
+<p>The logarithmic spiral \(r=ae^{b\theta}\) is unchanged by turning through \(\alpha\) and scaling by \(e^{b\alpha}\) together, so zooming in is the same as rotating: this is the spiral you see in the Escher zoom, because the exponential map \(w=e^{z}\) sends a straight line to a logarithmic spiral. The angle between the radius and the curve is the same everywhere, \(\arctan(1/b)\).</p>
+<p>The Archimedean spiral \(r=b\theta\) has gaps of constant width \(2\pi b\), which is what makes it a good shape for a flat antenna.</p>
+<p>The sunflower layout \(r=c\sqrt i,\ \theta=i\varphi\) gives every seed the same area, because the area inside radius \(r\) grows like \(r^2\propto i\). Its look depends sharply on \(\varphi\): a rational fraction of a turn such as \(1/3\) or \(2/5\) puts the seeds on a few straight arms and leaves gaps, while the golden angle \(\varphi=360^\circ(1-1/\Phi)\approx137.508^\circ\) is the angle hardest to approximate by fractions, so seeds never line up. That is why real sunflowers, pine cones and the Fibonacci arrays in antenna design use it.</p>
+
+<h2>Derivations</h2>
+<div class="todo">Goals, steps and answers are below. The full working is <b>to write together</b>.</div>
+
+<details><summary>1. Similarity dimension</summary>
+<p><b>Goal.</b> Show a shape of \(N\) copies at scale \(r\) has dimension \(D=\ln N/\ln(1/r)\).</p>
+<ol><li>For a line, square and cube cut into pieces of scale \(r=1/k\), count the pieces: \(k,k^2,k^3\).</li>
+<li>So \(N=k^{D}=r^{-D}\) with \(D=1,2,3\).</li>
+<li>Take the same equation as the definition for any self-similar shape and solve for \(D\).</li></ol>
+<p><b>Check.</b> Triangle: \(\ln3/\ln2=1.585\). Carpet: \(\ln8/\ln3=1.893\). Koch: \(\ln4/\ln3=1.262\).</p></details>
+
+<details><summary>2. Koch snowflake: infinite perimeter, finite area</summary>
+<p><b>Goal.</b> Find the perimeter and area after \(n\) steps.</p>
+<ol><li>Each step replaces every edge by 4 edges a third as long: the edge count is \(3\cdot4^n\) and the perimeter is \(P_0(4/3)^n\).</li>
+<li>Each step adds a small triangle on every edge of the previous step: \(3\cdot4^{n-1}\) triangles of area \(A_0/9^n\).</li>
+<li>Sum the geometric series \(A=A_0\bigl[1+\tfrac13\sum_{k\ge0}(4/9)^k\bigr]\).</li></ol>
+<p><b>Check.</b> \(A\to\tfrac85A_0\). The page's self-test checks \(A_n/A_0=\tfrac85-\tfrac35(4/9)^n\) exactly, for \(n=0\) to \(5\), on the generated points.</p></details>
+
+<details><summary>3. Area of the Sierpinski shapes</summary>
+<p><b>Goal.</b> Show the area goes to zero.</p>
+<ol><li>The triangle keeps 3 of 4 sub-triangles each step: the area is multiplied by \(3/4\).</li>
+<li>The carpet keeps 8 of 9 squares: the area is multiplied by \(8/9\).</li></ol>
+<p><b>Check.</b> \((3/4)^n\to0\) and \((8/9)^n\to0\), yet both shapes are infinite sets of points, with dimension strictly between 1 and 2.</p></details>
+
+<details><summary>4. The Hilbert curve</summary>
+<p><b>Goal.</b> Find the length of the curve of order \(n\) in a unit square, and show the limit fills the square.</p>
+<ol><li>The curve visits the \(2^n\times2^n\) grid of points, in a path of \(4^n-1\) steps, each of length \(1/(2^n-1)\).</li>
+<li>The length is \((4^n-1)/(2^n-1)=2^n+1\).</li>
+<li>Each order refines the previous one: every point of the square is within \(\sqrt2/(2^n-1)\) of the curve, so the limit curve goes through every point.</li></ol>
+<p><b>Check.</b> The self-test confirms \(2^n+1\) for \(n=1\) to \(7\) and that every grid cell is visited exactly once, by adjacent steps.</p></details>
+
+<details><summary>5. Box counting agrees with similarity dimension</summary>
+<p><b>Goal.</b> Show box counting gives \(\ln N/\ln(1/r)\) for the triangle.</p>
+<ol><li>A box of side \(s=2^{-k}\) touches exactly the \(3^k\) kept triangles of that size.</li>
+<li>So \(N(s)=3^k\) and \(\ln N=k\ln3\), while \(\ln(1/s)=k\ln2\).</li>
+<li>The slope is \(\ln3/\ln2\).</li></ol>
+<p><b>Check.</b> The demo measures this on the picture, for scales larger than the smallest piece drawn, and the self-test requires the result to be within 0.1 of the exact value for all four shapes.</p></details>
+
+<details><summary>6. The logarithmic spiral: equiangular and self-similar</summary>
+<p><b>Goal.</b> Show the angle \(\psi\) between the radius and the curve is constant, and that scaling equals turning.</p>
+<ol><li>In polar form \(\tan\psi=r/(dr/d\theta)\). For \(r=ae^{b\theta}\), \(dr/d\theta=br\).</li>
+<li>So \(\tan\psi=1/b\), independent of \(\theta\).</li>
+<li>Replace \(\theta\) by \(\theta+\alpha\): \(r\mapsto e^{b\alpha}r\). A rotation is a scaling.</li></ol>
+<p><b>Check.</b> The self-test measures \(\psi\) numerically at four points and compares with \(\arctan(1/b)\). One turn multiplies the radius by \(e^{2\pi b}\).</p></details>
+
+<details><summary>7. The log spiral as the image of a line under the exponential</summary>
+<p><b>Goal.</b> See why the Escher zoom is built from log spirals.</p>
+<ol><li>A straight line in the \(z\) plane is \(z=(b+i)t\).</li>
+<li>Apply \(w=e^{z}\): \(w=e^{bt}e^{it}\), so \(r=e^{bt}\) and \(\theta=t\).</li>
+<li>Eliminate \(t\): \(r=e^{b\theta}\).</li></ol>
+<p><b>Check.</b> The lines \(c=\) constant of the Escher page (the cell coordinates \(c_x=\tfrac N{2\pi}(L+\theta)\), \(c_y=\tfrac N{2\pi}(\theta-L)\)) are lines at \(45^\circ\) to the axes: log spirals with \(b=\pm1\).</p></details>
+
+<details><summary>8. The Archimedean spiral: constant gap</summary>
+<p><b>Goal.</b> Show the gap between successive turns is \(2\pi b\).</p>
+<ol><li>Along a ray at angle \(\theta\), the turns cross at \(r=b\theta,\ b(\theta+2\pi),\ldots\)</li>
+<li>Subtract.</li></ol>
+<p><b>Check.</b> \(r(\theta+2\pi)-r(\theta)=2\pi b\) at every \(\theta\): tested on the page.</p></details>
+
+<details><summary>9. The sunflower: why \(\sqrt i\), and why the golden angle</summary>
+<p><b>Goal.</b> Explain the two ingredients.</p>
+<ol><li>If seeds have equal area, the count inside radius \(r\) is proportional to \(r^2\), so \(r\propto\sqrt i\).</li>
+<li>If the angle is a fraction \(p/q\) of a turn, seed \(i+q\) sits on the same ray as seed \(i\): you get \(q\) arms and gaps between them.</li>
+<li>Choose the number that is hardest to approximate by fractions: the golden ratio, whose continued fraction is \([1;1,1,1,\ldots]\) (Hurwitz). Then \(\varphi=360^\circ(1-1/\Phi)\) with \(\Phi=(1+\sqrt5)/2\).</li></ol>
+<p><b>Check.</b> \(137.5077640500\ldots^\circ\). The visible spirals count the Fibonacci numbers, because the ratios \(F_{n+1}/F_n\) are the best fractional approximations to \(\Phi\) and the self-test verifies they converge.</p></details>
+</main></body></html>

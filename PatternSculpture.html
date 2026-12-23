@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radiation pattern sculptures</title>
+<link rel="stylesheet" href="Katex/katex.min.css"><link rel="stylesheet" href="Style.css">
+<script defer src="Katex/katex.min.js"></script><script defer src="Katex/auto-render.min.js"></script><script defer src="Site.js"></script><script defer src="PatternSculpture.js"></script>
+</head><body>
+<nav><a href="Index.html">Home</a><a href="SmithSphere.html">Smith chart &amp; Riemann sphere</a><a href="EscherZoom.html">Escher tiling &amp; infinite zoom</a><a href="HyperbolicTiling.html">Hyperbolic tilings</a><a href="WallpaperGroups.html">Wallpaper groups</a><a href="FractalsSpirals.html">Fractals &amp; spirals</a><a class="here" href="PatternSculpture.html">Radiation pattern sculptures</a></nav>
+<main>
+<h1>Radiation pattern sculptures</h1>
+<p class="lead">An antenna's gain in every direction, turned into a solid you can hold: the farther the surface is from the centre, the more it radiates that way.</p>
+<div class="note">This is a shape estimate for a desk object: the patterns come from textbook formulas (element pattern times array factor), with no mutual coupling or edge effects. The sculptures are decorative, not engineering results.</div>
+
+<h2>Explore</h2>
+<p>The sculpture (left) is the pattern of a planar array of elements facing up. Drag it to turn it. On the right is a slice through it, with rings at fixed decibel levels, so you can see how the chosen scale spreads them out. Try the presets, then change one thing at a time.</p>
+<div class="controls">
+  <label class="row"><span>presets: <button type="button" data-preset="printed">the printed sculpture (8 &times; 6, dB scale)</button> <button type="button" data-preset="single">one element</button> <button type="button" data-preset="line">8 in a line</button> <button type="button" data-preset="grating">grating lobes</button> <button type="button" data-preset="dipole">dipole (dimple on top)</button></span></label>
+</div>
+<div class="demo">
+  <figure><canvas id="sculpture" width="480" height="480"></canvas><figcaption>the sculpture on its grey base (drag to turn)</figcaption></figure>
+  <figure><canvas id="polar" width="480" height="280"></canvas><figcaption>a slice through it; blue is the printed surface, red (if shown) the raw pattern before widening and smoothing</figcaption></figure>
+</div>
+<div class="controls">
+  <label><span>one element</span><select id="element"><option value="patch">patch-like, cos<sup>q</sup>&theta;</option><option value="isotropic">isotropic</option><option value="dipole">half-wave dipole (vertical)</option></select></label>
+  <label id="qBox"><span>patch exponent \(q\): <b id="qText"></b></span><input id="q" type="range" min="0" max="3" step="0.1" value="1.2"></label>
+  <label><span>elements along x: <b id="nxText"></b></span><input id="nx" type="range" min="1" max="12" step="1" value="8"></label>
+  <label><span>elements along y: <b id="nyText"></b></span><input id="ny" type="range" min="1" max="12" step="1" value="6"></label>
+  <label><span>spacing in wavelengths: <b id="spacingText"></b></span><input id="spacing" type="range" min="0.25" max="1.6" step="0.01" value="0.55"></label>
+  <label><span>radius follows</span><select id="scale"><option value="db">decibels (linear in dB: shows sidelobes)</option><option value="field">field amplitude (10<sup>dB/20</sup>)</option><option value="power">power (10<sup>dB/10</sup>)</option></select></label>
+  <label><span>floor: <b id="floorText"></b> dB</span><input id="floor" type="range" min="-60" max="-6" step="1" value="-40"></label>
+  <label><span>radius at 0 dB: <b id="domeText"></b> mm</span><input id="dome" type="range" min="30" max="90" step="1" value="90"></label>
+  <label><span>minimum wall: <b id="wallText"></b> mm (0 = off)</span><input id="wall" type="range" min="0" max="3" step="0.1" value="1.2"></label>
+  <label><span>smoothing: <b id="smoothText"></b> cells</span><input id="smooth" type="range" min="0" max="2" step="0.1" value="1"></label>
+  <label><span>slice plane</span><select id="cut"><option value="0">&phi; = 0 (x&ndash;z)</option><option value="1">&phi; = 90&deg; (y&ndash;z)</option></select></label>
+</div>
+<table class="readout" id="readout"></table>
+<p id="selfTest"></p>
+
+<h2>The idea</h2>
+<h3>Gain in decibels</h3>
+<p>The gain of an antenna in a direction is how strongly it radiates that way, compared with its peak. In decibels, \(G_{\mathrm{dB}}=20\log_{10}(E/E_{\max})=10\log_{10}(P/P_{\max})\), because power goes as field squared. So \(-3\) dB is half the power, \(-6\) dB is half the field, and \(-20\) dB is a tenth of the field.</p>
+
+<h3>An array: element times array factor</h3>
+<p>If every element of an array has the same pattern \(E_e(\theta,\phi)\), the whole array has
+\[ E(\theta,\phi)=E_e(\theta,\phi)\cdot AF(\theta,\phi), \]
+where the <em>array factor</em> only depends on where the elements are. For \(N\) elements in a line along \(x\), spaced \(d\) apart and fed in phase, with \(\psi=2\pi\,(d/\lambda)\sin\theta\cos\phi\),
+\[ |AF|=\left|\frac{\sin(N\psi/2)}{\sin(\psi/2)}\right|. \]
+It equals \(N\) at broadside (\(\psi=0\)), and has \(N-2\) small <em>sidelobes</em> between nulls. For an \(n_x\times n_y\) grid the array factor is the product of one factor for each direction. More elements means a narrower main beam: roughly \(0.886\,\lambda/(Nd)\) radians at \(-3\) dB.</p>
+<p>If the spacing \(d\) exceeds one wavelength, \(\psi\) can reach \(2\pi\) for a real direction, and the array factor is again \(N\) there: a <em>grating lobe</em>, a second full-strength beam. Try the "grating lobes" preset.</p>
+
+<h3>From gain to a shape</h3>
+<p>The dome has radius \(r(\theta,\phi)=R\,f(G)\), with \(G\) clamped below at a floor so the shape never collapses to a point. Three choices of \(f\) are offered:</p>
+<ul>
+<li><b>field:</b> \(f=10^{G/20}\). \(-6\) dB is half the radius. A natural-looking balloon.</li>
+<li><b>power:</b> \(f=10^{G/10}\). Narrower, since power falls twice as fast.</li>
+<li><b>decibels:</b> \(f\) is <em>linear in dB</em>, from \(15\%\) of the radius at the floor to 100% at 0 dB. This stretches the weak part of the pattern, so sidelobes and nulls are large enough to see and print. The 8&times;6 sculpture uses this with a \(-40\) dB floor.</li>
+</ul>
+<p>A thin lobe is a problem for printing: its width at radius \(\rho\) is about \(\rho\Delta\) for angular width \(\Delta\), which shrinks toward the centre. The <em>minimum wall</em> step paints, for each direction, a cone-shaped profile that widens every lobe so that at every radius \(\rho\) it is at least the chosen width across. Lobe lengths are unchanged. A light Gaussian <em>smoothing</em> then removes creases from the mesh.</p>
+<p>The result is a star-shaped solid: every point is seen from the centre along a ray, so it is one piece, and it prints on a flat base. The base is grey up to 3 mm and the dome is in the other filament, with the colour change at that height, as for the other gifts.</p>
+
+<h2>Derivations</h2>
+<div class="todo">Goals, steps and answers are below. The full working is <b>to write together</b>.</div>
+
+<details><summary>1. Decibels: field against power</summary>
+<p><b>Goal.</b> Show \(10\log_{10}(P/P_0)=20\log_{10}(E/E_0)\).</p>
+<ol><li>Power density is proportional to the field squared: \(P\propto E^2\).</li>
+<li>Take \(10\log_{10}\) of \((E/E_0)^2\) and bring the 2 down.</li></ol>
+<p><b>Check.</b> \(-6.02\) dB gives a field ratio of \(0.5\); \(-3.01\) dB gives a power ratio of \(0.5\). The page tests both.</p></details>
+
+<details><summary>2. The array factor of a linear array</summary>
+<p><b>Goal.</b> Show \(\sum_{m}e^{jm\psi}\) over \(N\) elements has magnitude \(|\sin(N\psi/2)/\sin(\psi/2)|\).</p>
+<ol><li>Put the elements at \(m=-(N-1)/2,\ldots,(N-1)/2\), so the phase is symmetric.</li>
+<li>Sum the geometric series.</li>
+<li>Multiply top and bottom by \(e^{-j\psi/2}\) to get a ratio of sines.</li></ol>
+<p><b>Check.</b> \(\psi=0\) gives \(N\) (take the limit). The first null is where \(N\psi/2=\pi\), i.e. \(\sin\theta=\lambda/(Nd)\) at \(\phi=0\): the page tests that the field is zero there.</p></details>
+
+<details><summary>3. Beamwidth</summary>
+<p><b>Goal.</b> Estimate the \(-3\) dB width of the main beam of an \(N\)-element array.</p>
+<ol><li>Near broadside, \(\psi\approx2\pi(d/\lambda)\theta\), and \(|AF|\approx N\,\mathrm{sinc}(N\psi/2)\).</li>
+<li>Solve \(\mathrm{sinc}(x)=1/\sqrt2\): \(x\approx1.392\).</li></ol>
+<p><b>Check.</b> \(\Delta\theta\approx0.886\,\lambda/(Nd)\) radians. For \(N=8\), \(d=0.5\lambda\) this is \(12.7^\circ\), and the page's measured value agrees to within \(0.5^\circ\).</p></details>
+
+<details><summary>4. Grating lobes</summary>
+<p><b>Goal.</b> Find when an array makes extra beams.</p>
+<ol><li>\(|AF|\) is largest where \(\psi\) is a multiple of \(2\pi\).</li>
+<li>With \(\psi=2\pi(d/\lambda)\sin\theta\cos\phi\) and \(\phi=0\), \(\psi=2\pi\) needs \(\sin\theta=\lambda/d\).</li>
+<li>That has a solution only when \(d\ge\lambda\).</li></ol>
+<p><b>Check.</b> With \(d=1.4\lambda\), a full-strength lobe appears at \(\sin\theta=0.714\), \(\theta\approx45.6^\circ\). The page tests that the field there equals \(N\).</p></details>
+
+<details><summary>5. The half-wave dipole pattern</summary>
+<p><b>Goal.</b> Derive \(E(\theta)\propto\cos\!\bigl(\tfrac\pi2\cos\theta\bigr)/\sin\theta\).</p>
+<ol><li>Assume a sinusoidal current along the wire, \(I(z)=I_0\cos(kz)\) for \(|z|<\lambda/4\).</li>
+<li>Add the radiation of each small piece, with phase \(e^{jkz\cos\theta}\), and integrate.</li>
+<li>Multiply by the \(\sin\theta\) of a short dipole and simplify.</li></ol>
+<p><b>Check.</b> The result is 1 at \(\theta=90^\circ\) and zero on the axis: the "dimple on top" of the dipole preset, as on a monopole over a ground plane.</p></details>
+
+<details><summary>6. The dB scale of the radius</summary>
+<p><b>Goal.</b> Explain the dB scale and its floor.</p>
+<ol><li>Let \(G\) run from the floor \(G_f\) (negative) to 0. Define \(f(G)=f_0+(1-f_0)(G-G_f)/(0-G_f)\), with \(f_0=0.15\).</li>
+<li>A level that is \(x\) dB below the peak sits at \(f=1-0.85\,x/|G_f|\): equal dB steps are equal radial steps.</li></ol>
+<p><b>Check.</b> With a \(-40\) dB floor, a \(-20\) dB sidelobe sits at \(f=0.575\), more than half the way out, where in field scale it would be at \(0.1\). That is why a 40 dB floor shows sidelobes on the print.</p></details>
+
+<details><summary>7. The minimum-wall widening</summary>
+<p><b>Goal.</b> Show the widening makes every lobe at least \(2h\) wide at every radius, without lengthening it.</p>
+<ol><li>For a lobe along direction \(u_0\) with radius \(r_0\), define for every direction \(u\) at angle \(\alpha\) from \(u_0\) the profile \(p(u)=\min\bigl(r_0,\ h/\sin\alpha\bigr)\).</li>
+<li>Replace the radius in each direction by the maximum of its own value and every lobe's profile.</li>
+<li>At level \(\rho\le r_0\), \(p\ge\rho\) exactly when \(\sin\alpha\le h/\rho\): all directions within \(\arcsin(h/\rho)\) of \(u_0\) reach at least \(\rho\), a width of at least \(2h\) at that radius (arc length \(2\rho\sin\alpha\)).</li></ol>
+<p><b>Check.</b> No profile exceeds \(r_0\), so lobes are not lengthened. The page's self-test checks a one-cell spike at four radii.</p></details>
+
+<details><summary>8. Directivity from the pattern</summary>
+<p><b>Goal.</b> Estimate how much stronger the array is than one element.</p>
+<ol><li>Directivity is \(D=4\pi U_{\max}/P_{\mathrm{rad}}\), with \(P_{\mathrm{rad}}=\int U\,d\Omega\) over the sphere.</li>
+<li>If the pattern is only in the upper hemisphere (a ground plane), integrate over that half: \(D=4\pi F_{\max}^2/\int_{\text{upper}}F^2\,d\Omega\).</li>
+<li>For well-spaced elements the array factor squares integrate to about \(N\) times one element, so the array gains about \(10\log_{10}N\) dB.</li></ol>
+<p><b>Check.</b> The readout shows the gain over one element next to \(10\log_{10}N\). They agree for spacings of about \(0.5\lambda\) to \(\lambda\), and drift apart when elements are too close or when there are grating lobes.</p></details>
+</main></body></html>
